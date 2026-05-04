@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Chrome Extension</title>
+</head>
+<body>
+    <h2>Enter Prompt to Generate Extension</h2>
+    <form id="promptForm">
+        <input type="text" id="prompt" name="prompt" placeholder="Enter your prompt" required style="width: 300px; padding: 8px;">
+        <button type="submit" style="padding: 8px 16px; margin-left: 10px;">Generate</button>
+    </form>
+
+    <script>
+        document.getElementById('promptForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Prevent form from reloading the page
+            const prompt = document.getElementById('prompt').value;
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate ZIP.');
+                }
+
+                const blob = await response.blob();
+                const url = Window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'extension.zip';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                Window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
